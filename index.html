@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NewerX</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <strong>NewerX</strong>
+            <span>Research terminal</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Workspace">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-icon" aria-hidden="true">HQ</span>
+            Overview
+          </button>
+          <button class="nav-item" data-view="terminal" type="button">
+            <span class="nav-icon" aria-hidden="true">AQ</span>
+            Terminal
+          </button>
+          <button class="nav-item" data-view="matrix" type="button">
+            <span class="nav-icon" aria-hidden="true">4X</span>
+            Matrix
+          </button>
+          <button class="nav-item" data-view="world" type="button">
+            <span class="nav-icon" aria-hidden="true">GL</span>
+            World
+          </button>
+          <button class="nav-item" data-view="news" type="button">
+            <span class="nav-icon" aria-hidden="true">NW</span>
+            News
+          </button>
+          <button class="nav-item" data-view="screener" type="button">
+            <span class="nav-icon" aria-hidden="true">SC</span>
+            Screener
+          </button>
+          <button class="nav-item" data-view="portfolio" type="button">
+            <span class="nav-icon" aria-hidden="true">PF</span>
+            Portfolio
+          </button>
+          <button class="nav-item" data-view="scanner" type="button">
+            <span class="nav-icon" aria-hidden="true">SG</span>
+            Signal
+          </button>
+          <button class="nav-item" data-view="auth" type="button">
+            <span class="nav-icon" aria-hidden="true">ID</span>
+            Log in
+          </button>
+        </nav>
+
+        <section class="account-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="accountName">Guest research mode</strong>
+            <span id="accountMeta">Local portfolio enabled</span>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="search-wrap">
+            <label for="symbolSearch">Symbol</label>
+            <input id="symbolSearch" type="search" value="NVDA" autocomplete="off" list="symbolSuggestions" />
+            <datalist id="symbolSuggestions">
+              <option value="NVDA"></option>
+              <option value="AAPL"></option>
+              <option value="MSFT"></option>
+              <option value="TSLA"></option>
+              <option value="SPY"></option>
+              <option value="QQQ"></option>
+              <option value="^VIX"></option>
+              <option value="^TNX"></option>
+              <option value="CL=F"></option>
+              <option value="BTC-USD"></option>
+            </datalist>
+            <button id="loadSymbol" class="primary-btn" type="button">Analyze</button>
+          </div>
+          <div class="market-clock">
+            <span>Model pulse</span>
+            <strong id="marketPulse">Waiting</strong>
+            <small id="dataFreshness">Waiting for Yahoo</small>
+          </div>
+        </header>
+
+        <section class="top-ticker" aria-label="Live market prices and sourced headlines">
+          <div class="ticker-label">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong>Live tape</strong>
+          </div>
+          <div class="ticker-viewport">
+            <div id="topTickerTrack" class="ticker-track">
+              <span class="ticker-item">Connecting to Yahoo market data and sourced headlines...</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="risk-banner" role="note">
+          <strong>Research only. Not financial advice.</strong>
+          <span>Markets can move against any signal. NewerX is an analysis tool, not a broker, advisor, fiduciary, or guarantee of returns. Every trade is the user’s responsibility.</span>
+        </div>
+
+        <section id="dashboardView" class="view active-view">
+          <div class="dashboard-grid">
+            <section class="hero-console">
+              <div>
+                <span class="eyebrow">Market command center</span>
+                <h1>Research faster, compare cleaner, act with more context.</h1>
+                <p>
+                  NewerX blends Yahoo market data, portfolio risk, watchlists, technical signals, scenario work,
+                  and multi-chart context into one original investor workspace.
+                </p>
+              </div>
+              <div class="hero-tape" id="marketTape"></div>
+            </section>
+
+            <section class="market-board">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Yahoo overview</span>
+                  <h2>Global pulse</h2>
+                </div>
+              </div>
+              <div id="marketOverview" class="overview-grid"></div>
+            </section>
+
+            <section class="watchlist-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Watchlist</span>
+                  <h2>Tracked symbols</h2>
+                </div>
+                <button id="shuffleWatchlist" class="ghost-btn" type="button">Refresh</button>
+              </div>
+              <div id="watchlistRows" class="watchlist-rows"></div>
+            </section>
+
+            <section class="alerts-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Alerts</span>
+                  <h2>Live move queue</h2>
+                </div>
+              </div>
+              <div id="alertRows" class="alert-rows"></div>
+            </section>
+
+            <section class="briefing-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Research controls</span>
+                  <h2>Data integrity</h2>
+                </div>
+              </div>
+              <div id="briefingRows" class="briefing-rows"></div>
+            </section>
+
+            <section class="movers-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Market movers</span>
+                  <h2>Largest live moves</h2>
+                </div>
+              </div>
+              <div id="moverRows" class="watchlist-rows"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="matrixView" class="view">
+          <div class="matrix-layout">
+            <section class="screener-toolbar">
+              <div>
+                <span class="eyebrow">Market matrix</span>
+                <h1>Four live charts on one screen.</h1>
+              </div>
+              <form id="matrixForm" class="matrix-form">
+                <input class="matrix-symbol" value="^NDX" />
+                <input class="matrix-symbol" value="QQQ" />
+                <input class="matrix-symbol" value="SPY" />
+                <input class="matrix-symbol" value="^VIX" />
+                <button class="primary-btn" type="submit">Load</button>
+              </form>
+            </section>
+            <section class="matrix-grid">
+              <article class="matrix-card">
+                <div class="matrix-head"><strong id="matrixTitle0">^NDX</strong><span id="matrixMeta0">Waiting</span></div>
+                <div class="matrix-tools">
+                  <button class="matrix-tool" data-matrix-action="zoom-out" data-matrix-index="0" type="button">-</button>
+                  <button class="matrix-tool" data-matrix-action="reset" data-matrix-index="0" type="button">Reset</button>
+                  <button class="matrix-tool" data-matrix-action="zoom-in" data-matrix-index="0" type="button">+</button>
+                </div>
+                <canvas id="matrixChart0" width="900" height="420" aria-label="Matrix chart 1"></canvas>
+                <div id="matrixReadout0" class="matrix-readout">Live OHLC</div>
+              </article>
+              <article class="matrix-card">
+                <div class="matrix-head"><strong id="matrixTitle1">QQQ</strong><span id="matrixMeta1">Waiting</span></div>
+                <div class="matrix-tools">
+                  <button class="matrix-tool" data-matrix-action="zoom-out" data-matrix-index="1" type="button">-</button>
+                  <button class="matrix-tool" data-matrix-action="reset" data-matrix-index="1" type="button">Reset</button>
+                  <button class="matrix-tool" data-matrix-action="zoom-in" data-matrix-index="1" type="button">+</button>
+                </div>
+                <canvas id="matrixChart1" width="900" height="420" aria-label="Matrix chart 2"></canvas>
+                <div id="matrixReadout1" class="matrix-readout">Live OHLC</div>
+              </article>
+              <article class="matrix-card">
+                <div class="matrix-head"><strong id="matrixTitle2">SPY</strong><span id="matrixMeta2">Waiting</span></div>
+                <div class="matrix-tools">
+                  <button class="matrix-tool" data-matrix-action="zoom-out" data-matrix-index="2" type="button">-</button>
+                  <button class="matrix-tool" data-matrix-action="reset" data-matrix-index="2" type="button">Reset</button>
+                  <button class="matrix-tool" data-matrix-action="zoom-in" data-matrix-index="2" type="button">+</button>
+                </div>
+                <canvas id="matrixChart2" width="900" height="420" aria-label="Matrix chart 3"></canvas>
+                <div id="matrixReadout2" class="matrix-readout">Live OHLC</div>
+              </article>
+              <article class="matrix-card">
+                <div class="matrix-head"><strong id="matrixTitle3">^VIX</strong><span id="matrixMeta3">Waiting</span></div>
+                <div class="matrix-tools">
+                  <button class="matrix-tool" data-matrix-action="zoom-out" data-matrix-index="3" type="button">-</button>
+                  <button class="matrix-tool" data-matrix-action="reset" data-matrix-index="3" type="button">Reset</button>
+                  <button class="matrix-tool" data-matrix-action="zoom-in" data-matrix-index="3" type="button">+</button>
+                </div>
+                <canvas id="matrixChart3" width="900" height="420" aria-label="Matrix chart 4"></canvas>
+                <div id="matrixReadout3" class="matrix-readout">Live OHLC</div>
+              </article>
+            </section>
+          </div>
+        </section>
+
+        <section id="worldView" class="view">
+          <div class="world-layout">
+            <section class="world-command">
+              <div>
+                <span class="eyebrow">Global activity</span>
+                <h1>Live news-reported activity map.</h1>
+                <p>Points come from GDELT 2.0 geocoded event records. Categories are derived from GDELT event codes and source URL keywords, with source links attached to every event.</p>
+              </div>
+              <button id="refreshWorld" class="primary-btn" type="button">Refresh map</button>
+              <span id="worldStatus" class="data-pill">Connecting to GDELT</span>
+            </section>
+
+            <section class="world-map-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Activity layer</span>
+                  <h2>War, tariffs, unrest, supply, disaster, policy</h2>
+                </div>
+                <span id="worldUpdated" class="data-pill">Waiting</span>
+              </div>
+              <div id="worldLegend" class="world-legend"></div>
+              <div class="world-map-frame">
+                <canvas id="worldMapCanvas" width="1500" height="760" aria-label="World activity map"></canvas>
+                <div id="worldMapTooltip" class="chart-tooltip" hidden></div>
+              </div>
+            </section>
+
+            <section class="world-side-panel">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Source audit</span>
+                  <h2>Latest geocoded events</h2>
+                </div>
+              </div>
+              <div id="worldStats" class="news-summary-grid"></div>
+              <div id="worldFeed" class="world-feed"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="terminalView" class="view">
+          <div class="terminal-grid">
+            <section class="chart-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Price research</span>
+                  <h1 id="chartTitle">NVDA Advanced Chart</h1>
+                </div>
+                <div class="segmented timeframe-strip" aria-label="Time range">
+                  <button class="timeframe" data-range="1m" type="button">1m</button>
+                  <button class="timeframe" data-range="5m" type="button">5m</button>
+                  <button class="timeframe" data-range="15m" type="button">15m</button>
+                  <button class="timeframe" data-range="1h" type="button">1h</button>
+                  <button class="timeframe active" data-range="1D" type="button">1D</button>
+                  <button class="timeframe" data-range="1M" type="button">1M</button>
+                  <button class="timeframe" data-range="3M" type="button">3M</button>
+                  <button class="timeframe" data-range="1Y" type="button">1Y</button>
+                </div>
+              </div>
+              <div class="toolbar" aria-label="Chart tools">
+                <label><input id="toggleEma" type="checkbox" checked /> EMA</label>
+                <label><input id="toggleBollinger" type="checkbox" checked /> Bands</label>
+                <label><input id="toggleVolume" type="checkbox" checked /> Volume</label>
+                <label><input id="toggleGrid" type="checkbox" checked /> Grid</label>
+                <label><input id="toggleVwap" type="checkbox" checked /> VWAP</label>
+                <label><input id="toggleLevels" type="checkbox" checked /> Levels</label>
+                <button id="chartZoomOut" class="chart-tool" type="button">-</button>
+                <button id="chartReset" class="chart-tool" type="button">Reset</button>
+                <button id="chartZoomIn" class="chart-tool" type="button">+</button>
+                <span id="chartSource" class="data-pill">Connecting to Yahoo</span>
+              </div>
+              <div class="chart-frame">
+                <canvas id="priceChart" width="1400" height="720" aria-label="Interactive stock price chart"></canvas>
+                <div id="chartTooltip" class="chart-tooltip" hidden></div>
+              </div>
+              <div class="chart-lower-grid">
+                <section class="mini-panel">
+                  <span class="eyebrow">Thesis builder</span>
+                  <textarea id="thesisNotes" placeholder="Write your investment thesis, risks, and next check-in..."></textarea>
+                  <div class="note-actions">
+                    <button id="saveThesis" class="ghost-btn" type="button">Save note</button>
+                    <span id="noteStatus">Autosaves locally</span>
+                  </div>
+                </section>
+                <section class="mini-panel">
+                  <span class="eyebrow">Scenario planner</span>
+                  <div id="scenarioRows" class="scenario-rows"></div>
+                </section>
+                <section class="mini-panel">
+                  <span class="eyebrow">Factor model</span>
+                  <div id="factorStack" class="factor-stack"></div>
+                </section>
+                <section class="mini-panel">
+                  <span class="eyebrow">Scenario ranges</span>
+                  <div id="forecastTable" class="forecast-table"></div>
+                </section>
+                <section class="mini-panel">
+                  <span class="eyebrow">Technical tape</span>
+                  <div id="technicalSummary" class="quote-details"></div>
+                </section>
+                <section class="mini-panel">
+                  <span class="eyebrow">Risk/reward plan</span>
+                  <div id="tradePlan" class="forecast-table"></div>
+                </section>
+              </div>
+            </section>
+
+            <aside class="insight-column">
+              <section class="signal-panel">
+                <span class="eyebrow">Quant bias</span>
+                <div class="signal-main">
+                  <div>
+                    <strong id="directionLabel">Waiting</strong>
+                    <span id="confidenceLabel">Yahoo data required</span>
+                  </div>
+                  <div id="signalGauge" class="signal-gauge" style="--score: 0">--</div>
+                </div>
+                <p id="signalSummary">
+                  The model uses Yahoo price, volume, trend, volatility, sourced headline rules, GDELT world activity, and data freshness checks.
+                </p>
+              </section>
+
+              <section class="metric-grid" aria-label="Key metrics">
+                <div class="metric">
+                  <span>RSI</span>
+                  <strong id="rsiMetric">58</strong>
+                </div>
+                <div class="metric">
+                  <span>Trend</span>
+                  <strong id="trendMetric">Bullish</strong>
+                </div>
+                <div class="metric">
+                  <span>Volatility</span>
+                  <strong id="volMetric">22%</strong>
+                </div>
+                <div class="metric">
+                  <span>Headline score</span>
+                  <strong id="newsMetric">Offline</strong>
+                </div>
+              </section>
+
+              <section class="research-feed">
+                <div class="panel-head compact">
+                  <div>
+                    <span class="eyebrow">Quote monitor</span>
+                    <h2>Market micro view</h2>
+                  </div>
+                </div>
+                <div id="quoteDetails" class="quote-details"></div>
+              </section>
+
+              <section class="research-feed">
+                <div class="panel-head compact">
+                  <div>
+                    <span class="eyebrow">News data</span>
+                    <h2>Live source status</h2>
+                  </div>
+                  <button id="rescanNews" class="ghost-btn" type="button">Rescan</button>
+                </div>
+                <div id="newsFeed" class="news-feed"></div>
+              </section>
+
+              <section class="research-feed">
+                <div class="panel-head compact">
+                  <div>
+                    <span class="eyebrow">Catalysts</span>
+                    <h2>What to watch</h2>
+                  </div>
+                </div>
+                <div id="catalystFeed" class="news-feed"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="screenerView" class="view">
+          <div class="screener-layout">
+            <section class="screener-toolbar">
+              <div>
+                <span class="eyebrow">Equity screener</span>
+                <h1>Find setups by signal, trend, momentum, and risk.</h1>
+              </div>
+              <div class="filter-row">
+                <button class="filter-chip active" data-filter="all" type="button">All</button>
+                <button class="filter-chip" data-filter="up" type="button">Up bias</button>
+                <button class="filter-chip" data-filter="momentum" type="button">Active movers</button>
+                <button class="filter-chip" data-filter="risk" type="button">Low risk</button>
+              </div>
+            </section>
+            <section class="screener-table-panel">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Sector</th>
+                      <th>Signal</th>
+                      <th>Price</th>
+                      <th>Momentum</th>
+                      <th>RSI</th>
+                      <th>Vol</th>
+                      <th>Thesis</th>
+                    </tr>
+                  </thead>
+                  <tbody id="screenerTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="newsView" class="view">
+          <div class="news-layout">
+            <section class="news-command">
+              <div>
+                <span class="eyebrow">Incoming news</span>
+                <h1>Sourced market headlines in one live feed.</h1>
+                <p>Headlines, links, timestamps, and publishers come from Yahoo Finance RSS. NewerX applies transparent keyword rules for research context and keeps source links visible.</p>
+              </div>
+              <div class="news-controls">
+                <input id="newsSymbol" value="QQQ,SPY,NVDA,AAPL,MSFT" aria-label="News symbols" />
+                <button id="refreshNews" class="primary-btn" type="button">Refresh news</button>
+              </div>
+              <div id="newsStatus" class="data-pill">Connecting to Yahoo news</div>
+            </section>
+            <section class="news-board">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Live feed</span>
+                  <h2>Latest sourced headlines</h2>
+                </div>
+                <span id="newsUpdated" class="data-pill">Waiting</span>
+              </div>
+              <div id="newsSummary" class="news-summary-grid"></div>
+              <div id="newsFilterRow" class="filter-row news-filter-row"></div>
+              <div id="newsPageFeed" class="news-page-feed"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="portfolioView" class="view">
+          <div class="portfolio-layout">
+            <section class="portfolio-summary">
+              <span class="eyebrow">Portfolio lab</span>
+              <h1>Your investor workspace</h1>
+              <div class="portfolio-stats">
+                <div>
+                  <span>Total value</span>
+                  <strong id="portfolioValue">$0</strong>
+                </div>
+                <div>
+                  <span>Unrealized P/L</span>
+                  <strong id="portfolioPL">$0</strong>
+                </div>
+                <div>
+                  <span>Risk score</span>
+                  <strong id="portfolioRisk">0</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="portfolio-editor">
+              <div class="panel-head compact">
+                <div>
+                  <span class="eyebrow">Holdings</span>
+                  <h2>Build portfolio</h2>
+                </div>
+              </div>
+              <form id="holdingForm" class="holding-form">
+                <input id="holdingSymbol" placeholder="Ticker" required />
+                <input id="holdingShares" type="number" placeholder="Shares" min="0.01" step="0.01" required />
+                <input id="holdingCost" type="number" placeholder="Avg cost" min="0.01" step="0.01" required />
+                <button class="primary-btn" type="submit">Add</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Symbol</th>
+                      <th>Shares</th>
+                      <th>Value</th>
+                      <th>P/L</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="holdingsTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="allocation-panel">
+              <span class="eyebrow">Allocation</span>
+              <h2>Exposure map</h2>
+              <div id="allocationBars" class="allocation-bars"></div>
+            </section>
+
+            <section class="portfolio-insights">
+              <span class="eyebrow">Risk desk</span>
+              <h2>Portfolio diagnostics</h2>
+              <div id="portfolioDiagnostics" class="diagnostic-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="scannerView" class="view">
+          <div class="scanner-layout">
+            <section class="scanner-main">
+              <span class="eyebrow">Quant scanner</span>
+              <h1>Sourced model scanner</h1>
+              <p>
+                Yahoo chart and quote data power the quant flow. Yahoo RSS headlines and GDELT world activity are scored
+                with transparent keyword/risk rules, with source links kept visible.
+              </p>
+              <div class="scanner-search">
+                <input id="scanSymbol" value="AAPL" />
+                <button id="runScan" class="primary-btn" type="button">Run scan</button>
+              </div>
+              <div id="scanResult" class="scan-result"></div>
+            </section>
+            <section class="source-map">
+              <span class="eyebrow">Coverage pipeline</span>
+              <h2>Current model inputs</h2>
+              <div class="source-row"><span>Technical trend, VWAP, RSI, MACD</span><strong>live</strong></div>
+              <div class="source-row"><span>Momentum and volume</span><strong>live</strong></div>
+              <div class="source-row"><span>Volatility risk</span><strong>live</strong></div>
+              <div class="source-row"><span>Macro ETF overlay</span><strong>Yahoo</strong></div>
+              <div class="source-row"><span>Headline keyword/risk rules</span><strong>sourced</strong></div>
+              <div class="source-row"><span>GDELT global activity overlay</span><strong>sourced</strong></div>
+            </section>
+            <section class="source-map">
+              <span class="eyebrow">Research pipeline</span>
+              <h2>Connected modules</h2>
+              <div class="pipeline-step"><strong>1</strong><span>Yahoo quote and candle endpoints</span></div>
+              <div class="pipeline-step"><strong>2</strong><span>Yahoo Finance RSS headlines with source links</span></div>
+              <div class="pipeline-step"><strong>3</strong><span>Client-side quant signals from loaded candles</span></div>
+              <div class="pipeline-step"><strong>4</strong><span>Local notes, watchlists, and user-entered portfolio holdings</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="authView" class="view">
+          <div class="auth-wrap">
+            <section class="auth-panel">
+              <div class="auth-tabs" role="tablist" aria-label="Account mode">
+                <button class="auth-tab active" data-auth="login" type="button">Log in</button>
+                <button class="auth-tab" data-auth="signup" type="button">Sign up</button>
+              </div>
+              <form id="authForm" class="auth-form">
+                <label>
+                  Name
+                  <input id="nameField" type="text" placeholder="Investor name" autocomplete="name" />
+                </label>
+                <label>
+                  Email
+                  <input id="emailField" type="email" placeholder="you@example.com" autocomplete="email" required />
+                </label>
+                <label>
+                  Password
+                  <input id="passwordField" type="password" placeholder="Enter password" autocomplete="current-password" minlength="8" required />
+                </label>
+                <button id="authSubmit" class="primary-btn" type="submit">Log in</button>
+                <button id="signOut" class="ghost-btn" type="button" hidden>Sign out</button>
+                <p id="authStatus" class="auth-status">Firebase is ready to connect. Add your Firebase config to enable production accounts; local fallback works until then.</p>
+              </form>
+            </section>
+            <section class="auth-visual">
+              <div class="orbit-chart" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <h1>One workspace for charts, risk, research, and portfolio decisions.</h1>
+              <div class="auth-feature-grid">
+                <span>Local saved notes</span>
+                <span>Yahoo charts</span>
+                <span>Yahoo RSS news</span>
+                <span>User-entered portfolio</span>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./firebase-config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
